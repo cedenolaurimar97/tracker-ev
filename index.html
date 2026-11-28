@@ -41,7 +41,7 @@
     .btn-success { background: var(--accent-green); border-color: var(--accent-green); color: #052e16; font-weight: 600; }
     .btn-danger { background: transparent; border-color: var(--accent-red); color: var(--accent-red); }
     .btn-danger:hover { background: rgba(185, 28, 50, 0.1); }
-    .btn-cyan { background: var(--accent-cyan); border-color: var(--accent-cyan); color: #fff; font-weight: 600;}
+    .btn-cyan { background: var(--accent-cyan); border-color: var(--accent-cyan); color: #fff; font-weight: 600; }
     .btn-icon { background: transparent; border: none; color: var(--text-muted); cursor: pointer; padding: 4px; border-radius: 4px; }
     .btn-icon:hover { color: var(--text-main); background: rgba(255,255,255,0.05); }
     .nav-tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
@@ -53,16 +53,16 @@
     select, input, textarea { background: var(--bg-input); color: var(--text-main); border: 1px solid var(--border); padding: 8px 12px; border-radius: 6px; font-size: 13px; outline: none; }
     select:focus, input:focus, textarea:focus { border-color: var(--accent-blue); }
     .filter-summary { color: var(--text-muted); font-size: 13px; margin-left: 8px; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-bottom: 20px; }
     .kpi-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px; padding: 18px; position: relative; }
     .kpi-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 14px; }
     .kpi-content { display: flex; align-items: flex-start; gap: 14px; flex-grow: 1; }
-    .kpi-icon { width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+    .kpi-icon { width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; flex-shrink: 0; }
     .icon-blue { background: rgba(37, 99, 235, 0.2); border: 1px solid #2563eb; }
     .icon-green { background: rgba(16, 185, 129, 0.2); border: 1px solid #10b981; }
     .icon-purple { background: rgba(139, 92, 246, 0.2); border: 1px solid #8b5cf6; }
     .icon-amber { background: rgba(245, 158, 11, 0.2); border: 1px solid #f59e0b; }
-    .icon-cyan { background: rgba(6, 182, 212, 0.2); border: 1px solid #06b6d4; }
+    .icon-cyan { background: rgba(6, 182, 212, 0.2); border: 1px solid #06b6d4; color: #06b6d4; }
     .icon-orange { background: rgba(249, 115, 22, 0.2); border: 1px solid #f97316; }
     .kpi-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; display: flex; align-items: center; gap: 6px; }
     .kpi-value { font-size: 26px; font-weight: 800; margin: 2px 0; }
@@ -162,8 +162,10 @@
     <div class="filter-summary" id="periodSummary">0 mes(es) en el período · 0 días registrados.</div>
   </div>
 
+  <!-- DASHBOARD -->
   <div id="view-dashboard" class="section-view active">
     <div class="kpi-grid">
+      <!-- WINRATE $/H -->
       <div class="kpi-card">
         <div class="kpi-top">
           <div class="kpi-content">
@@ -174,14 +176,34 @@
               <div class="kpi-sub privacy-target" id="kpiHourlySub">Ganancia bruta período: $0.00</div>
             </div>
           </div>
-          <button class="btn-icon" onclick="togglePrivacy(this, ['kpiHourlyRate', 'kpiHourlySub'], 'chartDailyProfitCard')" title="Ocultar datos financieros">
+          <button class="btn-icon privacy-btn" onclick="togglePrivacy()" title="Ocultar datos financieros">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
           </button>
         </div>
         <div style="height:6px; margin-bottom:6px;"></div>
         <div class="kpi-pct" style="color:var(--accent-amber)">Basado en horas reales jugadas</div>
       </div>
-      
+
+      <!-- NUEVO: GANANCIA POR DIA JUGADO -->
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <div class="kpi-content">
+            <div class="kpi-icon icon-cyan">$/d</div>
+            <div>
+              <div class="kpi-label">GANANCIA / DÍA JUGADO</div>
+              <div class="kpi-value privacy-target" id="kpiDailyAvg">$0.00/d</div>
+              <div class="kpi-sub privacy-target" id="kpiDailyAvgSub">Promedio en 0 días jugados</div>
+            </div>
+          </div>
+          <button class="btn-icon privacy-btn" onclick="togglePrivacy()" title="Ocultar datos financieros">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+          </button>
+        </div>
+        <div style="height:6px; margin-bottom:6px;"></div>
+        <div class="kpi-pct" id="pctDailyAvg" style="color:var(--accent-cyan)">0 días sin juego excluidos</div>
+      </div>
+
+      <!-- ESTUDIO -->
       <div class="kpi-card">
         <div class="kpi-top">
           <div class="kpi-content">
@@ -197,6 +219,7 @@
         <div class="kpi-pct" id="pctStudy" style="color:var(--accent-blue)">0% del objetivo</div>
       </div>
 
+      <!-- JUEGO -->
       <div class="kpi-card">
         <div class="kpi-top">
           <div class="kpi-content">
@@ -212,6 +235,7 @@
         <div class="kpi-pct" id="pctPlay" style="color:var(--accent-purple)">0% del objetivo</div>
       </div>
 
+      <!-- PASOS -->
       <div class="kpi-card">
         <div class="kpi-top">
           <div class="kpi-content">
@@ -227,6 +251,7 @@
         <div class="kpi-pct" id="pctSteps" style="color:var(--accent-orange)">0% del objetivo</div>
       </div>
 
+      <!-- HABITOS -->
       <div class="kpi-card">
         <div class="kpi-top">
           <div class="kpi-content">
@@ -247,7 +272,7 @@
       <div class="chart-card" id="chartDailyProfitCard">
         <div class="chart-title">
           Evolución Ganancias Día a Día
-          <button class="btn-icon" onclick="toggleCardPrivacy('chartDailyProfitCard')" title="Ocultar gráfico">
+          <button class="btn-icon" onclick="toggleCardPrivacy()" title="Ocultar gráfico">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
           </button>
         </div>
@@ -278,6 +303,7 @@
     </div>
   </div>
 
+  <!-- REGISTRO DIARIO -->
   <div id="view-registro" class="section-view">
     <div class="panel-card">
       <div class="panel-title">Nuevo Registro Diario y Control de Banca</div>
@@ -343,6 +369,7 @@
     </div>
   </div>
 
+  <!-- GESTIONAR HABITOS -->
   <div id="view-habitos" class="section-view">
     <div class="panel-card">
       <div class="panel-title">Lista de Hábitos y Orden de Prioridad</div>
@@ -366,6 +393,7 @@
     </div>
   </div>
 
+  <!-- PLANIFICACION MENSUAL -->
   <div id="view-objetivos" class="section-view">
     <div class="panel-card">
       <div class="panel-title">Configuración de Metas Mensuales (Planificado)</div>
@@ -406,6 +434,7 @@
     </div>
   </div>
 
+  <!-- WINRATE & HISTORIAL -->
   <div id="view-winrate" class="section-view">
     <div style="display:flex; justify-content:flex-end; margin-bottom: 12px;">
       <button class="btn" onclick="toggleTablePrivacy(this)" id="btnTablePrivacy">
@@ -413,10 +442,15 @@
       </button>
     </div>
 
-    <div class="charts-grid" style="margin-bottom:20px;">
+    <div class="charts-grid-3" style="margin-bottom:20px;">
       <div class="chart-card" id="chartWinrateMonthlyCard">
         <div class="chart-title">Winrate Mensual Histórico ($/Hora)</div>
         <div class="chart-container" style="height:250px;"><canvas id="chartMonthlyHourly"></canvas></div>
+        <div class="chart-overlay">Datos financieros ocultos</div>
+      </div>
+      <div class="chart-card" id="chartDailyAvgMonthlyCard">
+        <div class="chart-title">Ganancia Promedio / Día por Mes ($/Día)</div>
+        <div class="chart-container" style="height:250px;"><canvas id="chartMonthlyDailyAvg"></canvas></div>
         <div class="chart-overlay">Datos financieros ocultos</div>
       </div>
       <div class="chart-card" id="chartWinrateDailyCard">
@@ -541,8 +575,8 @@ function decimalToHM(decimal) {
 }
 
 function formatNumber(num) {
-    if(!num && num !== 0) return "0";
-    return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  if(!num && num !== 0) return "0";
+  return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 }
 
 function updatePrivacyIcons(btn, isPrivate) {
@@ -555,32 +589,28 @@ function updatePrivacyIcons(btn, isPrivate) {
   }
 }
 
-function togglePrivacy(btnElement, targetIds, cardId) {
+function togglePrivacy() {
   appState.settings.privacyMode = !appState.settings.privacyMode;
   syncSave();
-  applyPrivacyState(btnElement, targetIds, cardId);
+  applyPrivacyState();
 }
 
-function applyPrivacyState(btnElement, targetIds, cardId) {
+function applyPrivacyState() {
   const isPriv = appState.settings.privacyMode;
-  targetIds.forEach(id => {
-    const el = document.getElementById(id);
-    if(el) {
-      if(isPriv) el.classList.add('privacy-blur');
-      else el.classList.remove('privacy-blur');
-    }
+  document.querySelectorAll('.privacy-target').forEach(el => {
+    if (isPriv) el.classList.add('privacy-blur');
+    else el.classList.remove('privacy-blur');
   });
-  const card = document.getElementById(cardId);
-  if(card) {
-    if(isPriv) card.classList.add('privacy-active');
+  const card = document.getElementById('chartDailyProfitCard');
+  if (card) {
+    if (isPriv) card.classList.add('privacy-active');
     else card.classList.remove('privacy-active');
   }
-  if (btnElement) updatePrivacyIcons(btnElement, isPriv);
+  document.querySelectorAll('.privacy-btn').forEach(btn => updatePrivacyIcons(btn, isPriv));
 }
 
-function toggleCardPrivacy(cardId) {
-  const btn = document.querySelector('.kpi-card .btn-icon');
-  togglePrivacy(btn, ['kpiHourlyRate', 'kpiHourlySub'], cardId);
+function toggleCardPrivacy() {
+  togglePrivacy();
 }
 
 function toggleTablePrivacy(btnElement) {
@@ -592,24 +622,19 @@ function toggleTablePrivacy(btnElement) {
 function applyTablePrivacyState(btnElement) {
   const isPriv = appState.settings.historyPrivacyMode;
   const table = document.getElementById('dataTable');
-  if(table) {
-    if(isPriv) table.classList.add('table-privacy');
+  if (table) {
+    if (isPriv) table.classList.add('table-privacy');
     else table.classList.remove('table-privacy');
   }
-  const card1 = document.getElementById('chartWinrateMonthlyCard');
-  const card2 = document.getElementById('chartWinrateDailyCard');
-  if(card1) {
-    if(isPriv) card1.classList.add('privacy-active'); else card1.classList.remove('privacy-active');
-  }
-  if(card2) {
-    if(isPriv) card2.classList.add('privacy-active'); else card2.classList.remove('privacy-active');
-  }
-  if (btnElement) {
-    if (isPriv) {
-      btnElement.innerHTML = '👁️ Mostrar datos financieros';
-    } else {
-      btnElement.innerHTML = '👁️ Ocultar datos financieros';
+  ['chartWinrateMonthlyCard', 'chartDailyAvgMonthlyCard', 'chartWinrateDailyCard'].forEach(id => {
+    const card = document.getElementById(id);
+    if (card) {
+      if (isPriv) card.classList.add('privacy-active');
+      else card.classList.remove('privacy-active');
     }
+  });
+  if (btnElement) {
+    btnElement.innerHTML = isPriv ? '👁️ Mostrar datos financieros' : '👁️ Ocultar datos financieros';
   }
 }
 
@@ -621,19 +646,19 @@ function calculateProfit() {
 }
 
 function getScreenshotData() {
-    return [
-        {date: "2026-11-01", month: "2026-11", studyInd: hmToDecimal(0,0), playHrs: hmToDecimal(2,30), bankStart: 2550, bankEnd: 2650, profit: 100, withdrawal: 0, steps: 0, habits: {}, notes: "Ingresado desde screenshot"},
-        {date: "2026-11-02", month: "2026-11", studyInd: hmToDecimal(0,0), playHrs: hmToDecimal(4,0), bankStart: 2650, bankEnd: 2797, profit: 147, withdrawal: 0, steps: 0, habits: {}, notes: "Ingresado desde screenshot"},
-        {date: "2026-11-04", month: "2026-11", studyInd: hmToDecimal(1,0), playHrs: hmToDecimal(2,21), bankStart: 2797, bankEnd: 2867, profit: 70, withdrawal: 267, steps: 0, habits: {}, notes: "Ingresado desde screenshot"},
-        {date: "2026-11-07", month: "2026-11", studyInd: hmToDecimal(0,0), playHrs: hmToDecimal(3,30), bankStart: 2500, bankEnd: 2611, profit: 111, withdrawal: 0, steps: 0, habits: {}, notes: "Ingresado desde screenshot"},
-        {date: "2026-11-08", month: "2026-11", studyInd: hmToDecimal(1,0), playHrs: hmToDecimal(7,30), bankStart: 2611, bankEnd: 2394, profit: -217, withdrawal: 0, steps: 0, habits: {}, notes: "Ingresado desde screenshot"},
-        {date: "2026-11-09", month: "2026-11", studyInd: hmToDecimal(0,0), playHrs: hmToDecimal(4,0), bankStart: 2394, bankEnd: 2329, profit: -65, withdrawal: 0, steps: 0, habits: {}, notes: "Ingresado desde screenshot"},
-        {date: "2026-11-10", month: "2026-11", studyInd: hmToDecimal(0,0), playHrs: hmToDecimal(4,0), bankStart: 2329, bankEnd: 2185, profit: -144, withdrawal: 0, steps: 0, habits: {}, notes: "Ingresado desde screenshot"},
-        {date: "2026-11-11", month: "2026-11", studyInd: hmToDecimal(0,30), playHrs: hmToDecimal(4,30), bankStart: 2185, bankEnd: 2265, profit: 80, withdrawal: 0, steps: 0, habits: {}, notes: "Ingresado desde screenshot"},
-        {date: "2026-11-12", month: "2026-11", studyInd: hmToDecimal(0,30), playHrs: hmToDecimal(4,0), bankStart: 2265, bankEnd: 2317, profit: 52, withdrawal: 0, steps: 0, habits: {}, notes: "Ingresado desde screenshot"},
-        {date: "2026-11-13", month: "2026-11", studyInd: hmToDecimal(1,0), playHrs: hmToDecimal(7,0), bankStart: 2317, bankEnd: 2391, profit: 74, withdrawal: 0, steps: 0, habits: {}, notes: "Ingresado desde screenshot"},
-        {date: "2026-11-14", month: "2026-11", studyInd: hmToDecimal(0,0), playHrs: hmToDecimal(5,27), bankStart: 2391, bankEnd: 2604, profit: 213, withdrawal: 0, steps: 0, habits: {}, notes: "Ingresado desde screenshot"}
-    ];
+  return [
+    {date: "2026-11-01", month: "2026-11", studyInd: hmToDecimal(0,0), playHrs: hmToDecimal(2,30), bankStart: 2550, bankEnd: 2650, profit: 100, withdrawal: 0, steps: 0, habits: {}, notes: "Ingresado desde screenshot"},
+    {date: "2026-11-02", month: "2026-11", studyInd: hmToDecimal(0,0), playHrs: hmToDecimal(4,0), bankStart: 2650, bankEnd: 2797, profit: 147, withdrawal: 0, steps: 0, habits: {}, notes: "Ingresado desde screenshot"},
+    {date: "2026-11-04", month: "2026-11", studyInd: hmToDecimal(1,0), playHrs: hmToDecimal(2,21), bankStart: 2797, bankEnd: 2867, profit: 70, withdrawal: 267, steps: 0, habits: {}, notes: "Ingresado desde screenshot"},
+    {date: "2026-11-07", month: "2026-11", studyInd: hmToDecimal(0,0), playHrs: hmToDecimal(3,30), bankStart: 2500, bankEnd: 2611, profit: 111, withdrawal: 0, steps: 0, habits: {}, notes: "Ingresado desde screenshot"},
+    {date: "2026-11-08", month: "2026-11", studyInd: hmToDecimal(1,0), playHrs: hmToDecimal(7,30), bankStart: 2611, bankEnd: 2394, profit: -217, withdrawal: 0, steps: 0, habits: {}, notes: "Ingresado desde screenshot"},
+    {date: "2026-11-09", month: "2026-11", studyInd: hmToDecimal(0,0), playHrs: hmToDecimal(4,0), bankStart: 2394, bankEnd: 2329, profit: -65, withdrawal: 0, steps: 0, habits: {}, notes: "Ingresado desde screenshot"},
+    {date: "2026-11-10", month: "2026-11", studyInd: hmToDecimal(0,0), playHrs: hmToDecimal(4,0), bankStart: 2329, bankEnd: 2185, profit: -144, withdrawal: 0, steps: 0, habits: {}, notes: "Ingresado desde screenshot"},
+    {date: "2026-11-11", month: "2026-11", studyInd: hmToDecimal(0,30), playHrs: hmToDecimal(4,30), bankStart: 2185, bankEnd: 2265, profit: 80, withdrawal: 0, steps: 0, habits: {}, notes: "Ingresado desde screenshot"},
+    {date: "2026-11-12", month: "2026-11", studyInd: hmToDecimal(0,30), playHrs: hmToDecimal(4,0), bankStart: 2265, bankEnd: 2317, profit: 52, withdrawal: 0, steps: 0, habits: {}, notes: "Ingresado desde screenshot"},
+    {date: "2026-11-13", month: "2026-11", studyInd: hmToDecimal(1,0), playHrs: hmToDecimal(7,0), bankStart: 2317, bankEnd: 2391, profit: 74, withdrawal: 0, steps: 0, habits: {}, notes: "Ingresado desde screenshot"},
+    {date: "2026-11-14", month: "2026-11", studyInd: hmToDecimal(0,0), playHrs: hmToDecimal(5,27), bankStart: 2391, bankEnd: 2604, profit: 213, withdrawal: 0, steps: 0, habits: {}, notes: "Ingresado desde screenshot"}
+  ];
 }
 
 function loadState() {
@@ -649,17 +674,17 @@ function loadState() {
   } else {
     const rawOld = localStorage.getItem('tracking_pro_ev_local_monthly_v12');
     if (rawOld) {
-        try {
-            appState = JSON.parse(rawOld);
-            if(!appState.settings) appState.settings = { privacyMode: false, historyPrivacyMode: false, supaUrl: '', supaKey: '' };
-            if(appState.goals.stepsPerMonth === undefined) appState.goals.stepsPerMonth = 300000;
-            saveState(); 
-        } catch(e) {
-            appState.entries = getScreenshotData();
-        }
-    } else {
+      try {
+        appState = JSON.parse(rawOld);
+        if(!appState.settings) appState.settings = { privacyMode: false, historyPrivacyMode: false, supaUrl: '', supaKey: '' };
+        if(appState.goals.stepsPerMonth === undefined) appState.goals.stepsPerMonth = 300000;
+        saveState(); 
+      } catch(e) {
         appState.entries = getScreenshotData();
-        saveState();
+      }
+    } else {
+      appState.entries = getScreenshotData();
+      saveState();
     }
   }
 }
@@ -670,64 +695,81 @@ function saveState() {
 
 async function initSupabase() {
   if (appState.settings.supaUrl && appState.settings.supaKey) {
-      supabaseClient = createClient(appState.settings.supaUrl, appState.settings.supaKey);
-      setSyncStatus('syncing');
-      const { data, error } = await supabaseClient.from('app_estado').select('datos').eq('id', 'mi_tracker').single();
-      if (!error && data && data.datos) {
-          appState = data.datos;
-          saveState();
-          refreshAll();
-          setSyncStatus('success');
-      } else {
-          syncSave();
-      }
+    supabaseClient = createClient(appState.settings.supaUrl, appState.settings.supaKey);
+    setSyncStatus('syncing');
+    const { data, error } = await supabaseClient.from('app_estado').select('datos').eq('id', 'mi_tracker').single();
+    if (!error && data && data.datos && Object.keys(data.datos).length > 0) {
+      const savedUrl = appState.settings.supaUrl;
+      const savedKey = appState.settings.supaKey;
+      appState = data.datos;
+      if (!appState.settings) appState.settings = { privacyMode: false, historyPrivacyMode: false };
+      appState.settings.supaUrl = appState.settings.supaUrl || savedUrl;
+      appState.settings.supaKey = appState.settings.supaKey || savedKey;
+      saveState();
+      renderHabitInputs();
+      renderHabitManager();
+      renderGoalInputs();
+      applyPrivacyState();
+      applyTablePrivacyState(document.getElementById('btnTablePrivacy'));
+      refreshAll();
+      setSyncStatus('success');
+    } else {
+      syncSave();
+    }
   }
 }
 
 function setSyncStatus(status) {
-    const el = document.getElementById('syncStatus');
-    if(!el) return;
-    if (status === 'syncing') { el.className = 'sync-status syncing'; el.innerHTML = '↻ Sincronizando...'; } 
-    else if (status === 'error') { el.className = 'sync-status error'; el.innerHTML = '⚠ Local (Offline)'; } 
-    else if (status === 'success') { el.className = 'sync-status'; el.innerHTML = '✓ Nube OK'; } 
-    else if (status === 'local') { el.className = 'sync-status syncing'; el.innerHTML = '✓ Local'; }
+  const el = document.getElementById('syncStatus');
+  if(!el) return;
+  if (status === 'syncing') { el.className = 'sync-status syncing'; el.innerHTML = '↻ Sincronizando...'; } 
+  else if (status === 'error') { el.className = 'sync-status error'; el.innerHTML = '⚠ Local (Offline)'; } 
+  else if (status === 'success') { el.className = 'sync-status'; el.innerHTML = '✓ Nube OK'; } 
+  else if (status === 'local') { el.className = 'sync-status syncing'; el.innerHTML = '✓ Local'; }
 }
 
 async function syncSave() {
-    saveState();
-    if (!supabaseClient) { setSyncStatus('local'); return; }
-    setSyncStatus('syncing');
-    const { error } = await supabaseClient.from('app_estado').upsert({ id: 'mi_tracker', datos: appState });
-    if (error) { console.error(error); setSyncStatus('error'); } else { setSyncStatus('success'); }
+  saveState();
+  if (!supabaseClient) { setSyncStatus('local'); return; }
+  setSyncStatus('syncing');
+  const { error } = await supabaseClient.from('app_estado').upsert({ id: 'mi_tracker', datos: appState });
+  if (error) { console.error(error); setSyncStatus('error'); } else { setSyncStatus('success'); }
 }
 
 async function syncLoad() {
-    const url = document.getElementById('supaUrlInput').value.trim();
-    const key = document.getElementById('supaKeyInput').value.trim();
-    if (!url || !key) { alert("Ingresa URL y Key"); return; }
-    setSyncStatus('syncing');
-    const tempClient = createClient(url, key);
-    const { data, error } = await tempClient.from('app_estado').select('datos').eq('id', 'mi_tracker').single();
-    if (error && error.code !== 'PGRST116') {
-        alert("Fallo la conexión con Supabase.");
-        setSyncStatus('error');
-    } else {
-        if (data && data.datos) { appState = data.datos; alert("Datos descargados."); }
-        appState.settings.supaUrl = url; appState.settings.supaKey = key;
-        saveState(); initSupabase(); closeSettingsModal(); initUI();
+  const url = document.getElementById('supaUrlInput').value.trim();
+  const key = document.getElementById('supaKeyInput').value.trim();
+  if (!url || !key) { alert("Ingresa URL y Key"); return; }
+  setSyncStatus('syncing');
+  const tempClient = createClient(url, key);
+  const { data, error } = await tempClient.from('app_estado').select('datos').eq('id', 'mi_tracker').single();
+  if (error && error.code !== 'PGRST116') {
+    alert("Fallo la conexión con Supabase.");
+    setSyncStatus('error');
+  } else {
+    if (data && data.datos && Object.keys(data.datos).length > 0) {
+      appState = data.datos;
+      alert("Datos descargados.");
     }
+    if (!appState.settings) appState.settings = { privacyMode: false, historyPrivacyMode: false };
+    appState.settings.supaUrl = url;
+    appState.settings.supaKey = key;
+    saveState();
+    closeSettingsModal();
+    initUI();
+  }
 }
 
 function openSettingsModal() { 
-    document.getElementById('supaUrlInput').value = appState.settings.supaUrl || ""; 
-    document.getElementById('supaKeyInput').value = appState.settings.supaKey || ""; 
-    document.getElementById('syncModal').style.display = 'flex'; 
+  document.getElementById('supaUrlInput').value = appState.settings.supaUrl || ""; 
+  document.getElementById('supaKeyInput').value = appState.settings.supaKey || ""; 
+  document.getElementById('syncModal').style.display = 'flex'; 
 }
 function closeSettingsModal() { document.getElementById('syncModal').style.display = 'none'; }
 
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && supabaseClient) {
-      initSupabase();
+    initSupabase();
   }
 });
 
@@ -767,18 +809,18 @@ function loadEntryToForm(entry) {
 function setupDailyInputDefaults(forceDate = null) {
   let targetDate = document.getElementById('inpDate').value;
   if (forceDate) {
-      targetDate = forceDate;
-      document.getElementById('inpDate').value = forceDate;
+    targetDate = forceDate;
+    document.getElementById('inpDate').value = forceDate;
   } else if (!targetDate) {
-      const now = new Date();
-      targetDate = now.getFullYear() + "-" + String(now.getMonth()+1).padStart(2,'0') + "-" + String(now.getDate()).padStart(2,'0');
-      document.getElementById('inpDate').value = targetDate;
+    const now = new Date();
+    targetDate = now.getFullYear() + "-" + String(now.getMonth()+1).padStart(2,'0') + "-" + String(now.getDate()).padStart(2,'0');
+    document.getElementById('inpDate').value = targetDate;
   }
   
   const existing = appState.entries.find(e => e.date === targetDate);
   if (existing) {
-      loadEntryToForm(existing);
-      return;
+    loadEntryToForm(existing);
+    return;
   }
   
   document.getElementById('inpWithdrawal').value = "0.00";
@@ -797,13 +839,13 @@ function setupDailyInputDefaults(forceDate = null) {
     const sorted = [...appState.entries].sort((a, b) => a.date.localeCompare(b.date));
     const previousEntries = sorted.filter(e => e.date < targetDate);
     if (previousEntries.length > 0) {
-       const lastEntry = previousEntries[previousEntries.length - 1];
-       const carryOver = (lastEntry.bankEnd || 0) - (lastEntry.withdrawal || 0);
-       document.getElementById('inpBankStart').value = carryOver.toFixed(2);
-       document.getElementById('inpBankEnd').value = carryOver.toFixed(2);
+      const lastEntry = previousEntries[previousEntries.length - 1];
+      const carryOver = (lastEntry.bankEnd || 0) - (lastEntry.withdrawal || 0);
+      document.getElementById('inpBankStart').value = carryOver.toFixed(2);
+      document.getElementById('inpBankEnd').value = carryOver.toFixed(2);
     } else {
-       document.getElementById('inpBankStart').value = "0.00";
-       document.getElementById('inpBankEnd').value = "0.00";
+      document.getElementById('inpBankStart').value = "0.00";
+      document.getElementById('inpBankEnd').value = "0.00";
     }
   }
   calculateProfit();
@@ -824,19 +866,20 @@ function initUI() {
   }
 
   if(appState.entries.length > 0) {
-      const sorted = [...appState.entries].sort((a,b) => a.date.localeCompare(b.date));
-      const lastRec = sorted[sorted.length-1];
-      const targetNext = getNextDayStr(lastRec.date);
-      setupDailyInputDefaults(targetNext);
+    const sorted = [...appState.entries].sort((a,b) => a.date.localeCompare(b.date));
+    const lastRec = sorted[sorted.length-1];
+    const targetNext = getNextDayStr(lastRec.date);
+    setupDailyInputDefaults(targetNext);
   } else {
-      setupDailyInputDefaults();
+    setupDailyInputDefaults();
   }
 
   renderHabitInputs();
   renderHabitManager();
   renderGoalInputs();
   
-  applyPrivacyState(document.querySelector('.kpi-card .btn-icon'), ['kpiHourlyRate', 'kpiHourlySub'], 'chartDailyProfitCard');
+  applyPrivacyState();
+  applyTablePrivacyState(document.getElementById('btnTablePrivacy'));
   
   initSupabase();
   refreshAll();
@@ -994,7 +1037,6 @@ function saveDailyEntry() {
   const studyInd = hmToDecimal(studyH, studyM);
   
   const steps = parseInt(document.getElementById('inpSteps').value) || 0;
-  
   const notes = document.getElementById('inpNotes').value;
 
   const habits = {};
@@ -1006,7 +1048,7 @@ function saveDailyEntry() {
   const oldEntry = appState.entries.find(e => e.date === date);
   let oldCarryOver = 0;
   if (oldEntry) {
-      oldCarryOver = (oldEntry.bankEnd || 0) - (oldEntry.withdrawal || 0);
+    oldCarryOver = (oldEntry.bankEnd || 0) - (oldEntry.withdrawal || 0);
   }
 
   const entry = { date, month, studyInd, playHrs, bankStart, bankEnd, profit, withdrawal, steps, habits, notes };
@@ -1021,12 +1063,12 @@ function saveDailyEntry() {
   const delta = newCarryOver - oldCarryOver;
   
   if (oldEntry && Math.abs(delta) > 0.001) {
-      appState.entries.forEach(e => {
-          if (e.date > date) {
-              e.bankStart += delta;
-              e.bankEnd += delta;
-          }
-      });
+    appState.entries.forEach(e => {
+      if (e.date > date) {
+        e.bankStart += delta;
+        e.bankEnd += delta;
+      }
+    });
   }
   
   appState.entries.sort((a, b) => a.date.localeCompare(b.date));
@@ -1048,29 +1090,29 @@ function deleteEntry(date) {
   if(!confirm(`¿Borrar registro del ${date}?`)) return;
   const entryIdx = appState.entries.findIndex(e => e.date === date);
   if (entryIdx >= 0) {
-      const entry = appState.entries[entryIdx];
-      const oldCarryOver = (entry.bankEnd || 0) - (entry.withdrawal || 0);
-      
-      let prevCarryOver = 0;
-      if (entryIdx > 0) {
-          const prev = appState.entries[entryIdx - 1];
-          prevCarryOver = (prev.bankEnd || 0) - (prev.withdrawal || 0);
-      } else if (appState.entries.length > 1) {
-          prevCarryOver = appState.entries[1].bankStart; 
-      }
-      
-      const delta = prevCarryOver - oldCarryOver;
-      appState.entries.splice(entryIdx, 1);
-      
-      if (Math.abs(delta) > 0.001) {
-          appState.entries.forEach(e => {
-              if (e.date > date) {
-                  e.bankStart += delta;
-                  e.bankEnd += delta;
-              }
-          });
-      }
-      syncSave();
+    const entry = appState.entries[entryIdx];
+    const oldCarryOver = (entry.bankEnd || 0) - (entry.withdrawal || 0);
+    
+    let prevCarryOver = 0;
+    if (entryIdx > 0) {
+      const prev = appState.entries[entryIdx - 1];
+      prevCarryOver = (prev.bankEnd || 0) - (prev.withdrawal || 0);
+    } else if (appState.entries.length > 1) {
+      prevCarryOver = appState.entries[1].bankStart; 
+    }
+    
+    const delta = prevCarryOver - oldCarryOver;
+    appState.entries.splice(entryIdx, 1);
+    
+    if (Math.abs(delta) > 0.001) {
+      appState.entries.forEach(e => {
+        if (e.date > date) {
+          e.bankStart += delta;
+          e.bankEnd += delta;
+        }
+      });
+    }
+    syncSave();
   }
   
   const today = new Date().toISOString().split('T')[0];
@@ -1117,6 +1159,7 @@ function refreshAll() {
     `${numMonths} mes(es) en el período · ${filtered.length} días registrados.`;
 
   let totStudy = 0, totPlay = 0, totProfit = 0, totWithdrawals = 0, totSteps = 0;
+  let playedDays = 0, playedProfit = 0;
   
   filtered.forEach(e => {
     totStudy += (e.studyInd || 0);
@@ -1124,7 +1167,14 @@ function refreshAll() {
     totProfit += (e.profit || 0);
     totWithdrawals += (e.withdrawal || 0);
     totSteps += (e.steps || 0);
+    if ((e.playHrs || 0) > 0) {
+      playedDays++;
+      playedProfit += (e.profit || 0);
+    }
   });
+
+  const nonPlayedDays = filtered.length - playedDays;
+  const dailyAvg = playedDays > 0 ? (playedProfit / playedDays) : 0;
 
   const planStudy = numMonths * appState.goals.studyHoursPerMonth;
   const planPlay = numMonths * appState.goals.playHoursPerMonth;
@@ -1166,7 +1216,7 @@ function refreshAll() {
   document.getElementById('dashboardHabitList').innerHTML = dashHabitsHTML;
 
   const pctHabit = totalHabitPlanned > 0 ? Math.round((totalHabitDone / totalHabitPlanned) * 100) : 0;
-  const hourlyRate = totPlay > 0 ? (totProfit / totPlay).toFixed(2) : '0.00';
+  const hourlyRate = totPlay > 0 ? (totProfit / totPlay) : 0;
 
   const fmtTotStudy = decimalToHHMM(totStudy);
   const fmtPlanStudy = decimalToHHMM(planStudy);
@@ -1189,8 +1239,14 @@ function refreshAll() {
   document.getElementById('pctSteps').textContent = `${pctSteps}% del objetivo`;
 
   const sign = totProfit >= 0 ? '+' : '';
-  document.getElementById('kpiHourlyRate').textContent = `$${hourlyRate}/h`;
+  const hrSign = hourlyRate < 0 ? '-' : '';
+  document.getElementById('kpiHourlyRate').textContent = `${hrSign}$${Math.abs(hourlyRate).toFixed(2)}/h`;
   document.getElementById('kpiHourlySub').textContent = `Ganancia bruta período: ${sign}$${totProfit.toFixed(2)}`;
+
+  const daySign = dailyAvg < 0 ? '-' : '';
+  document.getElementById('kpiDailyAvg').textContent = `${daySign}$${Math.abs(dailyAvg).toFixed(2)}/d`;
+  document.getElementById('kpiDailyAvgSub').textContent = `Promedio en ${playedDays} día(s) jugado(s)`;
+  document.getElementById('pctDailyAvg').textContent = `${nonPlayedDays} día(s) sin juego excluidos`;
 
   document.getElementById('kpiHabitPct').textContent = `${pctHabit}%`;
   document.getElementById('kpiHabitSub').textContent = `${totalHabitDone} de ${totalHabitPlanned} bloques`;
@@ -1238,6 +1294,7 @@ function renderCharts(monthsList, filtered) {
   const playTargetLine = [];
   const stepsByMonth = [];
   const hourlyByMonth = [];
+  const dailyAvgByMonth = [];
 
   for (let m of monthsList) {
     const mEntries = filtered.filter(e => e.month === m);
@@ -1245,6 +1302,9 @@ function renderCharts(monthsList, filtered) {
     const pHrs = mEntries.reduce((a, b) => a + (b.playHrs || 0), 0);
     const prof = mEntries.reduce((a, b) => a + (b.profit || 0), 0);
     const stp = mEntries.reduce((a, b) => a + (b.steps || 0), 0);
+
+    const mPlayed = mEntries.filter(e => (e.playHrs || 0) > 0);
+    const mPlayedProf = mPlayed.reduce((a, b) => a + (b.profit || 0), 0);
 
     studyByMonth.push(+sInd.toFixed(2));
     studyTargetLine.push(appState.goals.studyHoursPerMonth);
@@ -1256,6 +1316,9 @@ function renderCharts(monthsList, filtered) {
     
     const hRate = pHrs > 0 ? +(prof / pHrs).toFixed(2) : 0;
     hourlyByMonth.push(hRate);
+
+    const dAvg = mPlayed.length > 0 ? +(mPlayedProf / mPlayed.length).toFixed(2) : 0;
+    dailyAvgByMonth.push(dAvg);
   }
 
   const dailyStudyTarget = appState.goals.studyHoursPerMonth / 30;
@@ -1495,6 +1558,20 @@ function renderCharts(monthsList, filtered) {
     options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#cbd5e1' } } }, scales: commonScale }
   });
 
+  charts.monthlyDailyAvg = new Chart(document.getElementById('chartMonthlyDailyAvg'), {
+    type: 'bar',
+    data: {
+      labels: monthsList,
+      datasets: [{
+        label: 'Ganancia Promedio ($/Día Jugado)',
+        data: dailyAvgByMonth,
+        backgroundColor: dailyAvgByMonth.map(v => v >= 0 ? '#06b6d4' : '#e11d48'),
+        borderRadius: 4
+      }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#cbd5e1' } } }, scales: commonScale }
+  });
+
   charts.dailyHourly = new Chart(document.getElementById('chartDailyHourly'), {
     type: 'bar',
     data: {
@@ -1599,7 +1676,12 @@ function importData(event) {
   const reader = new FileReader();
   reader.onload = e => {
     try {
+      const savedUrl = appState.settings.supaUrl;
+      const savedKey = appState.settings.supaKey;
       appState = JSON.parse(e.target.result);
+      if (!appState.settings) appState.settings = { privacyMode: false, historyPrivacyMode: false };
+      if (!appState.settings.supaUrl && savedUrl) appState.settings.supaUrl = savedUrl;
+      if (!appState.settings.supaKey && savedKey) appState.settings.supaKey = savedKey;
       syncSave();
       initUI();
       alert('Base de datos restaurada.');
