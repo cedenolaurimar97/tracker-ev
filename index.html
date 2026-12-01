@@ -34,7 +34,7 @@
     .header-badge { background: #181c23; border: 1px solid var(--border); padding: 6px 14px; border-radius: 999px; font-size: 14px; font-weight: 600; color: #e2e8f0; display: inline-flex; align-items: center; gap: 8px; }
     .header-badge span { color: var(--accent-amber); }
     .subtitle { color: var(--text-muted); font-size: 13px; margin-bottom: 18px; }
-    .backup-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .backup-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .btn { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border); padding: 8px 14px; border-radius: 6px; font-size: 13px; font-weight: 500; cursor: pointer; transition: 0.15s; }
     .btn:hover { background: #252c37; }
     .btn-primary { background: var(--accent-red); border-color: var(--accent-red); color: #fff; }
@@ -127,13 +127,16 @@
     .time-input-container { display: flex; align-items: center; gap: 8px; }
     .time-input-container input { width: 60px; text-align: center; }
     .time-input-container span { color: var(--text-muted); font-weight: 600; }
-    .sync-status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: rgba(16, 185, 129, 0.1); color: var(--accent-green); border: 1px solid rgba(16, 185, 129, 0.3); margin-right: 8px;}
+    .sync-status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: rgba(16, 185, 129, 0.1); color: var(--accent-green); border: 1px solid rgba(16, 185, 129, 0.3); cursor: pointer; }
     .sync-status.syncing { background: rgba(245, 158, 11, 0.1); color: var(--accent-amber); border-color: rgba(245, 158, 11, 0.3); }
     .sync-status.error { background: rgba(239, 68, 68, 0.1); color: #ef4444; border-color: rgba(239, 68, 68, 0.3); }
+    .sync-status.auth { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border-color: rgba(245, 158, 11, 0.5); }
     .modal-overlay { position: fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); display:none; justify-content:center; align-items:center; z-index:9999; backdrop-filter: blur(4px); padding: 16px; }
-    .modal-content { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; padding: 24px; width: 100%; max-width: 500px; }
-    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .modal-content { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; padding: 24px; width: 100%; max-width: 500px; max-height: 92vh; overflow-y: auto; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
     .modal-title { font-size: 18px; font-weight: 700; color: #fff; }
+    .auth-banner { background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.4); color: #6ee7b7; padding: 10px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 14px; display: none; }
+    .auth-divider { border-top: 1px solid var(--border); margin: 14px 0; }
   </style>
 </head>
 <body>
@@ -144,7 +147,7 @@
       <div class="header-badge"><span>✦</span> 02 · Tracking de hábitos &amp; EV+</div>
     </div>
     <div class="backup-actions">
-      <div id="syncStatus" class="sync-status">✓ Local</div>
+      <div id="syncStatus" class="sync-status" onclick="openSettingsModal()" title="Ver conexión y sesión de Supabase">✓ Local</div>
       <button class="btn btn-cyan" onclick="openSettingsModal()">⚙ Supabase</button>
       <button class="btn" onclick="exportData()">⬇ Exportar JSON</button>
       <label class="btn" style="cursor:pointer;">
@@ -603,27 +606,46 @@
   </div>
 </div>
 
-<!-- Modal Supabase -->
+<!-- Modal Supabase con Autenticación Segura -->
 <div class="modal-overlay" id="syncModal">
   <div class="modal-content">
     <div class="modal-header">
-      <div class="modal-title">Conectar Nube Libre (Supabase)</div>
+      <div class="modal-title">🔐 Nube Segura (Supabase)</div>
       <button class="btn-icon" onclick="closeSettingsModal()">✕</button>
     </div>
-    <p style="font-size:14px; color:var(--text-muted); margin-bottom: 16px;">
-      Pega los datos de tu proyecto Supabase. La app priorizará la nube, pero guardará local si te quedas sin internet.
+
+    <div id="authSessionBanner" class="auth-banner"></div>
+
+    <p style="font-size:13px; color:var(--text-muted); margin-bottom: 14px;">
+      Conecta tu proyecto e inicia sesión con tu cuenta de Supabase. La sesión queda guardada automáticamente en este dispositivo.
     </p>
-    <div class="form-field" style="margin-bottom: 14px;">
+
+    <div class="form-field" style="margin-bottom: 12px;">
       <label>Project URL</label>
-      <input type="text" id="supaUrlInput" placeholder="https://xxxxxx.supabase.co" style="padding: 14px; width: 100%;" />
+      <input type="text" id="supaUrlInput" placeholder="https://xxxxxx.supabase.co" style="padding: 12px; width: 100%;" />
     </div>
-    <div class="form-field" style="margin-bottom: 24px;">
-      <label>Project API Key (anon/public)</label>
-      <input type="text" id="supaKeyInput" placeholder="eyJhbGciOiJIUzI1NiIsInR..." style="padding: 14px; width: 100%;" />
+    
+    <div class="form-field" style="margin-bottom: 12px;">
+      <label>Project API Key (Publishable / anon)</label>
+      <input type="text" id="supaKeyInput" placeholder="sb_publishable_..." style="padding: 12px; width: 100%;" />
     </div>
-    <div style="display: flex; flex-direction:column; gap:12px;">
-      <button class="btn btn-success" style="padding: 14px;" onclick="syncLoad()">⬇ Conectar y Descargar Datos</button>
-      <button class="btn" style="padding: 14px;" onclick="closeSettingsModal()">Cancelar</button>
+
+    <div class="auth-divider"></div>
+
+    <div class="form-field" style="margin-bottom: 12px;">
+      <label>Correo electrónico (Usuario Supabase)</label>
+      <input type="email" id="supaEmailInput" placeholder="tu-correo@ejemplo.com" autocomplete="username" style="padding: 12px; width: 100%;" />
+    </div>
+
+    <div class="form-field" style="margin-bottom: 18px;">
+      <label>Contraseña</label>
+      <input type="password" id="supaPassInput" placeholder="••••••••" autocomplete="current-password" style="padding: 12px; width: 100%;" />
+    </div>
+
+    <div style="display: flex; flex-direction:column; gap:10px;">
+      <button class="btn btn-success" style="padding: 13px;" onclick="syncLoad()">🔐 Iniciar Sesión y Sincronizar</button>
+      <button class="btn btn-danger" id="btnSignOut" style="padding: 11px; display:none;" onclick="signOutSupabase()">Cerrar Sesión en este Dispositivo</button>
+      <button class="btn" style="padding: 11px;" onclick="closeSettingsModal()">Cancelar</button>
     </div>
   </div>
 </div>
@@ -662,6 +684,7 @@ let appState = {
 let charts = {};
 const { createClient } = window.supabase;
 let supabaseClient = null;
+let activeClientConfig = { url: '', key: '' };
 
 function generateId() {
   return Math.random().toString(36).substr(2, 9);
@@ -851,30 +874,13 @@ function saveState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
 }
 
-async function initSupabase() {
-  if (appState.settings.supaUrl && appState.settings.supaKey) {
-    supabaseClient = createClient(appState.settings.supaUrl, appState.settings.supaKey);
-    setSyncStatus('syncing');
-    const { data, error } = await supabaseClient.from('app_estado').select('datos').eq('id', 'mi_tracker').single();
-    if (!error && data && data.datos && Object.keys(data.datos).length > 0) {
-      const savedUrl = appState.settings.supaUrl;
-      const savedKey = appState.settings.supaKey;
-      appState = data.datos;
-      normalizeStateDefaults();
-      appState.settings.supaUrl = appState.settings.supaUrl || savedUrl;
-      appState.settings.supaKey = appState.settings.supaKey || savedKey;
-      saveState();
-      renderHabitInputs();
-      renderHabitManager();
-      renderGoalInputs();
-      applyPrivacyState();
-      applyTablePrivacyState(document.getElementById('btnTablePrivacy'));
-      refreshAll();
-      setSyncStatus('success');
-    } else {
-      syncSave();
-    }
+function ensureSupabaseClient(url, key) {
+  if (!url || !key) return null;
+  if (!supabaseClient || activeClientConfig.url !== url || activeClientConfig.key !== key) {
+    supabaseClient = createClient(url, key);
+    activeClientConfig = { url, key };
   }
+  return supabaseClient;
 }
 
 function setSyncStatus(status) {
@@ -882,52 +888,192 @@ function setSyncStatus(status) {
   if(!el) return;
   if (status === 'syncing') { el.className = 'sync-status syncing'; el.innerHTML = '↻ Sincronizando...'; } 
   else if (status === 'error') { el.className = 'sync-status error'; el.innerHTML = '⚠ Local (Offline)'; } 
-  else if (status === 'success') { el.className = 'sync-status'; el.innerHTML = '✓ Nube OK'; } 
+  else if (status === 'auth') { el.className = 'sync-status auth'; el.innerHTML = '🔒 Inicia sesión'; } 
+  else if (status === 'success') { el.className = 'sync-status'; el.innerHTML = '🔒 Nube Segura OK'; } 
   else if (status === 'local') { el.className = 'sync-status syncing'; el.innerHTML = '✓ Local'; }
+}
+
+async function pullFromCloud() {
+  if (!supabaseClient) return;
+  setSyncStatus('syncing');
+
+  const { data: { session } } = await supabaseClient.auth.getSession();
+  if (!session) {
+    setSyncStatus('auth');
+    return;
+  }
+
+  const { data, error } = await supabaseClient.from('app_estado').select('datos').eq('id', 'mi_tracker').single();
+  if (!error && data && data.datos && Object.keys(data.datos).length > 0) {
+    const savedUrl = appState.settings.supaUrl;
+    const savedKey = appState.settings.supaKey;
+    appState = data.datos;
+    normalizeStateDefaults();
+    appState.settings.supaUrl = appState.settings.supaUrl || savedUrl;
+    appState.settings.supaKey = appState.settings.supaKey || savedKey;
+    saveState();
+
+    renderHabitInputs();
+    renderHabitManager();
+    renderGoalInputs();
+    applyPrivacyState();
+    applyTablePrivacyState(document.getElementById('btnTablePrivacy'));
+
+    const regActive = document.getElementById('view-registro').classList.contains('active');
+    if (!regActive && appState.entries.length > 0) {
+      const sorted = [...appState.entries].sort((a,b) => a.date.localeCompare(b.date));
+      setupDailyInputDefaults(getNextDayStr(sorted[sorted.length - 1].date));
+    }
+
+    refreshAll();
+    setSyncStatus('success');
+  } else if (error && error.code === 'PGRST116') {
+    await syncSave();
+  } else if (error) {
+    console.error(error);
+    setSyncStatus('error');
+  } else {
+    setSyncStatus('success');
+  }
+}
+
+async function initSupabase() {
+  if (!appState.settings.supaUrl || !appState.settings.supaKey) {
+    setSyncStatus('local');
+    return;
+  }
+  ensureSupabaseClient(appState.settings.supaUrl, appState.settings.supaKey);
+  await pullFromCloud();
 }
 
 async function syncSave() {
   saveState();
   if (!supabaseClient) { setSyncStatus('local'); return; }
+
+  const { data: { session } } = await supabaseClient.auth.getSession();
+  if (!session) {
+    setSyncStatus('auth');
+    return;
+  }
+
   setSyncStatus('syncing');
   const { error } = await supabaseClient.from('app_estado').upsert({ id: 'mi_tracker', datos: appState });
-  if (error) { console.error(error); setSyncStatus('error'); } else { setSyncStatus('success'); }
+  if (error) {
+    console.error(error);
+    setSyncStatus('error');
+  } else {
+    setSyncStatus('success');
+  }
 }
 
 async function syncLoad() {
   const url = document.getElementById('supaUrlInput').value.trim();
   const key = document.getElementById('supaKeyInput').value.trim();
-  if (!url || !key) { alert("Ingresa URL y Key"); return; }
+  const email = document.getElementById('supaEmailInput').value.trim();
+  const password = document.getElementById('supaPassInput').value;
+
+  if (!url || !key) {
+    alert("Ingresa la Project URL y la Project API Key.");
+    return;
+  }
+
   setSyncStatus('syncing');
-  const tempClient = createClient(url, key);
-  const { data, error } = await tempClient.from('app_estado').select('datos').eq('id', 'mi_tracker').single();
-  if (error && error.code !== 'PGRST116') {
-    alert("Fallo la conexión con Supabase.");
-    setSyncStatus('error');
-  } else {
-    if (data && data.datos && Object.keys(data.datos).length > 0) {
-      appState = data.datos;
-      alert("Datos descargados.");
+  const client = ensureSupabaseClient(url, key);
+
+  appState.settings.supaUrl = url;
+  appState.settings.supaKey = key;
+  saveState();
+
+  const { data: { session: existingSession } } = await client.auth.getSession();
+
+  if (email || password) {
+    if (!email || !password) {
+      alert("Escribe tanto tu correo como tu contraseña para iniciar sesión.");
+      setSyncStatus('auth');
+      return;
     }
+    const { error: authErr } = await client.auth.signInWithPassword({ email, password });
+    if (authErr) {
+      alert("Error al iniciar sesión: " + authErr.message);
+      setSyncStatus('auth');
+      return;
+    }
+  } else if (!existingSession) {
+    alert("Debes ingresar tu correo y contraseña de Supabase para autenticarte.");
+    setSyncStatus('auth');
+    return;
+  }
+
+  const { data, error } = await client.from('app_estado').select('datos').eq('id', 'mi_tracker').single();
+  if (error && error.code !== 'PGRST116') {
+    alert("Conectado a tu usuario, pero falló la lectura de la tabla: " + error.message);
+    setSyncStatus('error');
+    return;
+  }
+
+  if (data && data.datos && Object.keys(data.datos).length > 0) {
+    appState = data.datos;
     normalizeStateDefaults();
     appState.settings.supaUrl = url;
     appState.settings.supaKey = key;
     saveState();
+    document.getElementById('supaPassInput').value = '';
     closeSettingsModal();
-    initUI();
+    initUI(false);
+    setSyncStatus('success');
+    alert("Sesión iniciada y datos descargados de forma segura.");
+  } else {
+    await syncSave();
+    document.getElementById('supaPassInput').value = '';
+    closeSettingsModal();
+    initUI(false);
+    alert("Sesión iniciada y tus datos locales fueron subidos de forma segura.");
+  }
+}
+
+async function signOutSupabase() {
+  if (!supabaseClient) return;
+  if (!confirm("¿Cerrar sesión en este dispositivo? (Tus datos en la nube seguirán intactos)")) return;
+  await supabaseClient.auth.signOut();
+  document.getElementById('supaPassInput').value = '';
+  setSyncStatus('auth');
+  updateAuthModalBanner();
+}
+
+async function updateAuthModalBanner() {
+  const banner = document.getElementById('authSessionBanner');
+  const btnSignOut = document.getElementById('btnSignOut');
+  if (!supabaseClient) {
+    banner.style.display = 'none';
+    btnSignOut.style.display = 'none';
+    return;
+  }
+  const { data: { session } } = await supabaseClient.auth.getSession();
+  if (session && session.user) {
+    banner.textContent = `✓ Sesión activa: ${session.user.email}`;
+    banner.style.display = 'block';
+    btnSignOut.style.display = 'block';
+    if (!document.getElementById('supaEmailInput').value) {
+      document.getElementById('supaEmailInput').value = session.user.email || '';
+    }
+  } else {
+    banner.style.display = 'none';
+    btnSignOut.style.display = 'none';
   }
 }
 
 function openSettingsModal() { 
   document.getElementById('supaUrlInput').value = appState.settings.supaUrl || ""; 
   document.getElementById('supaKeyInput').value = appState.settings.supaKey || ""; 
+  document.getElementById('supaPassInput').value = "";
+  updateAuthModalBanner();
   document.getElementById('syncModal').style.display = 'flex'; 
 }
 function closeSettingsModal() { document.getElementById('syncModal').style.display = 'none'; }
 
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && supabaseClient) {
-    initSupabase();
+    pullFromCloud();
   }
 });
 
@@ -1040,7 +1186,6 @@ function setupDailyInputDefaults(forceDate = null) {
       document.getElementById('inpBankStart').value = carryOver.toFixed(2);
       document.getElementById('inpBankEnd').value = carryOver.toFixed(2);
 
-      // Arrastre automatico del ultimo contador acumulado de manos en USD y en Yuanes
       const prevUsd = [...previousEntries].reverse().find(e => (e.handsUsdEnd || 0) > 0);
       const prevCny = [...previousEntries].reverse().find(e => (e.handsCnyEnd || 0) > 0);
       if (prevUsd) carryUsdHands = prevUsd.handsUsdEnd;
@@ -1063,7 +1208,7 @@ function setupDailyInputDefaults(forceDate = null) {
   calculateHands();
 }
 
-function initUI() {
+function initUI(shouldPullCloud = true) {
   const months = getUniqueMonths();
   const fromSel = document.getElementById('fromMonth');
   const toSel = document.getElementById('toMonth');
@@ -1093,7 +1238,9 @@ function initUI() {
   applyPrivacyState();
   applyTablePrivacyState(document.getElementById('btnTablePrivacy'));
   
-  initSupabase();
+  if (shouldPullCloud) {
+    initSupabase();
+  }
   refreshAll();
 }
 
@@ -1503,7 +1650,6 @@ function refreshAll() {
   const fmtTotPlay = decimalToHHMM(totPlay);
   const fmtPlanPlay = decimalToHHMM(planPlay);
 
-  // KPI Ganancia Acumulada
   const profitEl = document.getElementById('kpiTotalProfit');
   const sign = totProfit > 0 ? '+' : (totProfit < 0 ? '-' : '');
   profitEl.textContent = `${sign}$${Math.abs(totProfit).toFixed(2)}`;
@@ -1511,7 +1657,6 @@ function refreshAll() {
   document.getElementById('kpiTotalProfitSub').textContent = `Retiros del período: $${totWithdrawals.toFixed(2)}`;
   document.getElementById('pctTotalProfit').textContent = activePeriodLabel;
 
-  // KPI Estudio / Juego / Pasos
   document.getElementById('kpiStudyHours').textContent = fmtTotStudy;
   document.getElementById('kpiStudySub').textContent = `Meta del período: ${fmtPlanStudy}`;
   document.getElementById('barStudy').style.width = `${Math.min(100, pctStudy)}%`;
@@ -1527,18 +1672,15 @@ function refreshAll() {
   document.getElementById('barSteps').style.width = `${Math.min(100, pctSteps)}%`;
   document.getElementById('pctSteps').textContent = `${pctSteps}% del objetivo`;
 
-  // KPI Winrate $/h
   const hrSign = hourlyRate < 0 ? '-' : '';
   document.getElementById('kpiHourlyRate').textContent = `${hrSign}$${Math.abs(hourlyRate).toFixed(2)}/h`;
   document.getElementById('kpiHourlySub').textContent = `Ganancia bruta período: ${sign}$${Math.abs(totProfit).toFixed(2)}`;
 
-  // KPI Ganancia / Dia Jugado
   const daySign = dailyAvg < 0 ? '-' : '';
   document.getElementById('kpiDailyAvg').textContent = `${daySign}$${Math.abs(dailyAvg).toFixed(2)}/d`;
   document.getElementById('kpiDailyAvgSub').textContent = `Promedio en ${playedDays} día(s) jugado(s)`;
   document.getElementById('pctDailyAvg').textContent = `${nonPlayedDays} día(s) sin juego excluidos`;
 
-  // KPI Ganancia / 100 Manos
   const p100Sign = usdPer100 < 0 ? '-' : '';
   const bbSign = bbPer100 > 0 ? '+' : '';
   document.getElementById('kpiPer100').textContent = `${p100Sign}$${Math.abs(usdPer100).toFixed(2)}`;
@@ -1548,7 +1690,6 @@ function refreshAll() {
     : `${handsDays} día(s) con manos · BB $${bbValue.toFixed(2)}`;
   document.getElementById('pctPer100').textContent = splitTxt;
 
-  // KPI Habitos
   document.getElementById('kpiHabitPct').textContent = `${pctHabit}%`;
   document.getElementById('kpiHabitSub').textContent = `${totalHabitDone} de ${totalHabitPlanned} bloques`;
   document.getElementById('barHabit').style.width = `${Math.min(100, pctHabit)}%`;
@@ -1998,7 +2139,7 @@ function importData(event) {
       if (!appState.settings.supaUrl && savedUrl) appState.settings.supaUrl = savedUrl;
       if (!appState.settings.supaKey && savedKey) appState.settings.supaKey = savedKey;
       syncSave();
-      initUI();
+      initUI(false);
       alert('Base de datos restaurada.');
     } catch (err) {
       alert('Archivo JSON inválido.');
@@ -2011,7 +2152,7 @@ function resetToEmpty() {
   if (!confirm('¿Borrar todo y empezar de cero?')) return;
   appState.entries = [];
   syncSave();
-  initUI();
+  initUI(false);
 }
 
 if ('serviceWorker' in navigator) {
