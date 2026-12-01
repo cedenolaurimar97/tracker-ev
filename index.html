@@ -94,6 +94,14 @@
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 16px; }
     .form-field { display: flex; flex-direction: column; gap: 6px; }
     .form-field label { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+    .hands-panel { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin: 14px 0 18px; padding: 14px; background: rgba(236, 72, 153, 0.05); border: 1px solid rgba(236, 72, 153, 0.3); border-radius: 8px; }
+    .hands-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .hands-box-header { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; }
+    .hands-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .hands-pair .mini-field { display: flex; flex-direction: column; gap: 4px; }
+    .hands-pair .mini-field span { font-size: 10px; color: var(--text-muted); text-transform: uppercase; font-weight: 600; }
+    .hands-pair input { width: 100%; }
+    .hands-sub-badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,0.06); }
     .habits-check-grid { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
     .habit-check-item { background: var(--bg-card); border: 1px solid var(--border); padding: 10px 12px; border-radius: 8px; display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 13px; user-select: none; }
     .habit-check-item input { width: 16px; height: 16px; cursor: pointer; }
@@ -145,7 +153,7 @@
       <button class="btn" onclick="resetToEmpty()">🗑 Limpiar Base</button>
     </div>
   </div>
-  <div class="subtitle">Seguimiento mensual y por fechas. Control de Bankroll, Manos, Tiempos y Metas de Pasos.</div>
+  <div class="subtitle">Seguimiento mensual y por fechas. Control de Bankroll, Manos (USD / ¥), Tiempos y Metas de Pasos.</div>
 
   <div class="nav-tabs">
     <button class="nav-tab active" onclick="switchTab('dashboard', this)">Dashboard</button>
@@ -181,7 +189,7 @@
   <!-- DASHBOARD -->
   <div id="view-dashboard" class="section-view active">
     <div class="kpi-grid">
-      <!-- NUEVO: GANANCIA ACUMULADA DEL PERIODO -->
+      <!-- GANANCIA ACUMULADA DEL PERIODO -->
       <div class="kpi-card">
         <div class="kpi-top">
           <div class="kpi-content">
@@ -238,7 +246,7 @@
         <div class="kpi-pct" id="pctDailyAvg" style="color:var(--accent-cyan)">0 días sin juego excluidos</div>
       </div>
 
-      <!-- NUEVO: GANANCIA CADA 100 MANOS -->
+      <!-- GANANCIA CADA 100 MANOS -->
       <div class="kpi-card">
         <div class="kpi-top">
           <div class="kpi-content">
@@ -390,13 +398,6 @@
             <input type="number" id="inpPlayHrsM" min="0" max="59" placeholder="MM" value="0" />
           </div>
         </div>
-
-        <!-- NUEVO: MANOS DIARIAS -->
-        <div class="form-field" style="background: rgba(236, 72, 153, 0.08); padding: 10px; border-radius: 6px; border: 1px solid rgba(236, 72, 153, 0.45);">
-          <label style="color: var(--accent-pink);">Manos Jugadas Hoy</label>
-          <input type="number" id="inpHands" step="1" min="0" value="0" placeholder="Ej: 1500" />
-          <span style="font-size:10px; color:var(--text-muted);">Para calcular $/100 y bb/100.</span>
-        </div>
         
         <div class="form-field">
           <label>Tiempo de Estudio</label>
@@ -420,6 +421,51 @@
         <div class="form-field" style="grid-column: span 1;">
           <label>Notas del Día / Aprendizaje Clave</label>
           <input type="text" id="inpNotes" placeholder="Ej: Ajustes en 3bet pots IP..." />
+        </div>
+      </div>
+
+      <!-- CONTROL DE MANOS ACUMULADAS (DOLARES Y YUANES) -->
+      <div class="hands-panel">
+        <div class="hands-box" style="border-color: rgba(16, 185, 129, 0.4);">
+          <div class="hands-box-header">
+            <span style="color: var(--accent-green);">💵 Manos en Dólares (USD)</span>
+            <span class="hands-sub-badge" id="lblHandsUsdDay" style="color: var(--accent-green);">+0 hoy</span>
+          </div>
+          <div class="hands-pair">
+            <div class="mini-field">
+              <span>Inicial del día</span>
+              <input type="number" id="inpHandsUsdStart" step="1" min="0" value="0" oninput="calculateHands()" />
+            </div>
+            <div class="mini-field">
+              <span>Final del día</span>
+              <input type="number" id="inpHandsUsdEnd" step="1" min="0" value="0" oninput="calculateHands()" />
+            </div>
+          </div>
+        </div>
+
+        <div class="hands-box" style="border-color: rgba(245, 158, 11, 0.4);">
+          <div class="hands-box-header">
+            <span style="color: var(--accent-amber);">💴 Manos en Yuanes (¥)</span>
+            <span class="hands-sub-badge" id="lblHandsCnyDay" style="color: var(--accent-amber);">+0 hoy</span>
+          </div>
+          <div class="hands-pair">
+            <div class="mini-field">
+              <span>Inicial del día</span>
+              <input type="number" id="inpHandsCnyStart" step="1" min="0" value="0" oninput="calculateHands()" />
+            </div>
+            <div class="mini-field">
+              <span>Final del día</span>
+              <input type="number" id="inpHandsCnyEnd" step="1" min="0" value="0" oninput="calculateHands()" />
+            </div>
+          </div>
+        </div>
+
+        <div class="hands-box" style="border-color: rgba(236, 72, 153, 0.45); justify-content: center;">
+          <div class="hands-box-header">
+            <span style="color: var(--accent-pink);">🃏 Total Manos Jugadas Hoy</span>
+          </div>
+          <input type="number" id="inpHands" step="1" min="0" value="0" readonly style="background: #1a1e24; color: #f472b6; border-color: #334155; font-weight: 800; font-size: 16px;" />
+          <span id="lblHandsBreakdown" style="font-size: 11px; color: var(--text-muted);">USD: 0 · ¥: 0</span>
         </div>
       </div>
 
@@ -541,7 +587,7 @@
               <th class="privacy-col">Bank Final</th>
               <th>Ganancia Sesión</th>
               <th>Juego (HH:MM)</th>
-              <th>Manos</th>
+              <th>Manos (USD / ¥)</th>
               <th class="privacy-col">$/100</th>
               <th class="privacy-col">$/Hora</th>
               <th class="privacy-col">Retiros ($)</th>
@@ -718,6 +764,39 @@ function calculateProfit() {
   document.getElementById('inpProfit').value = profit.toFixed(2);
 }
 
+function calculateHands() {
+  const usdStart = parseInt(document.getElementById('inpHandsUsdStart').value) || 0;
+  const usdEnd = parseInt(document.getElementById('inpHandsUsdEnd').value) || 0;
+  const cnyStart = parseInt(document.getElementById('inpHandsCnyStart').value) || 0;
+  const cnyEnd = parseInt(document.getElementById('inpHandsCnyEnd').value) || 0;
+
+  const usdPlayed = Math.max(0, usdEnd - usdStart);
+  const cnyPlayed = Math.max(0, cnyEnd - cnyStart);
+  const total = usdPlayed + cnyPlayed;
+
+  const lblUsd = document.getElementById('lblHandsUsdDay');
+  const lblCny = document.getElementById('lblHandsCnyDay');
+
+  if (usdEnd > 0 && usdEnd < usdStart) {
+    lblUsd.textContent = '⚠ Final < Inicial';
+    lblUsd.style.color = '#ef4444';
+  } else {
+    lblUsd.textContent = `+${formatNumber(usdPlayed)} hoy`;
+    lblUsd.style.color = 'var(--accent-green)';
+  }
+
+  if (cnyEnd > 0 && cnyEnd < cnyStart) {
+    lblCny.textContent = '⚠ Final < Inicial';
+    lblCny.style.color = '#ef4444';
+  } else {
+    lblCny.textContent = `+${formatNumber(cnyPlayed)} hoy`;
+    lblCny.style.color = 'var(--accent-amber)';
+  }
+
+  document.getElementById('inpHands').value = total;
+  document.getElementById('lblHandsBreakdown').textContent = `USD: ${formatNumber(usdPlayed)} · ¥: ${formatNumber(cnyPlayed)}`;
+}
+
 function getScreenshotData() {
   return [
     {date: "2026-11-01", month: "2026-11", studyInd: hmToDecimal(0,0), playHrs: hmToDecimal(2,30), hands: 0, bankStart: 2550, bankEnd: 2650, profit: 100, withdrawal: 0, steps: 0, habits: {}, notes: "Ingresado desde screenshot"},
@@ -877,7 +956,6 @@ function loadEntryToForm(entry) {
   document.getElementById('inpBankStart').value = (entry.bankStart || 0).toFixed(2);
   document.getElementById('inpBankEnd').value = (entry.bankEnd || 0).toFixed(2);
   document.getElementById('inpWithdrawal').value = (entry.withdrawal || 0).toFixed(2);
-  document.getElementById('inpHands').value = entry.hands || 0;
   document.getElementById('inpSteps').value = entry.steps || 0;
   document.getElementById('inpNotes').value = entry.notes || '';
   
@@ -888,6 +966,29 @@ function loadEntryToForm(entry) {
   const studyT = decimalToHM(entry.studyInd);
   document.getElementById('inpStudyH').value = studyT.h;
   document.getElementById('inpStudyM').value = studyT.m;
+
+  const hasSplitCounters = (
+    entry.handsUsdStart !== undefined || entry.handsUsdEnd !== undefined ||
+    entry.handsCnyStart !== undefined || entry.handsCnyEnd !== undefined
+  );
+  if (hasSplitCounters) {
+    document.getElementById('inpHandsUsdStart').value = entry.handsUsdStart || 0;
+    document.getElementById('inpHandsUsdEnd').value = entry.handsUsdEnd || 0;
+    document.getElementById('inpHandsCnyStart').value = entry.handsCnyStart || 0;
+    document.getElementById('inpHandsCnyEnd').value = entry.handsCnyEnd || 0;
+    calculateHands();
+  } else {
+    document.getElementById('inpHandsUsdStart').value = 0;
+    document.getElementById('inpHandsUsdEnd').value = 0;
+    document.getElementById('inpHandsCnyStart').value = 0;
+    document.getElementById('inpHandsCnyEnd').value = 0;
+    document.getElementById('lblHandsUsdDay').textContent = '+0 hoy';
+    document.getElementById('lblHandsUsdDay').style.color = 'var(--accent-green)';
+    document.getElementById('lblHandsCnyDay').textContent = '+0 hoy';
+    document.getElementById('lblHandsCnyDay').style.color = 'var(--accent-amber)';
+    document.getElementById('inpHands').value = entry.hands || 0;
+    document.getElementById('lblHandsBreakdown').textContent = (entry.hands || 0) > 0 ? 'Registro manual anterior' : 'USD: 0 · ¥: 0';
+  }
   
   appState.goals.habits.forEach(h => {
     const el = document.getElementById('chk_' + h.id);
@@ -916,7 +1017,6 @@ function setupDailyInputDefaults(forceDate = null) {
   }
   
   document.getElementById('inpWithdrawal').value = "0.00";
-  document.getElementById('inpHands').value = "0";
   document.getElementById('inpNotes').value = "";
   document.getElementById('inpSteps').value = "0";
   document.getElementById('inpPlayHrsH').value = "0";
@@ -927,6 +1027,9 @@ function setupDailyInputDefaults(forceDate = null) {
     const el = document.getElementById('chk_' + h.id);
     if(el) el.checked = true; 
   });
+
+  let carryUsdHands = 0;
+  let carryCnyHands = 0;
   
   if (appState.entries.length > 0) {
     const sorted = [...appState.entries].sort((a, b) => a.date.localeCompare(b.date));
@@ -936,12 +1039,28 @@ function setupDailyInputDefaults(forceDate = null) {
       const carryOver = (lastEntry.bankEnd || 0) - (lastEntry.withdrawal || 0);
       document.getElementById('inpBankStart').value = carryOver.toFixed(2);
       document.getElementById('inpBankEnd').value = carryOver.toFixed(2);
+
+      // Arrastre automatico del ultimo contador acumulado de manos en USD y en Yuanes
+      const prevUsd = [...previousEntries].reverse().find(e => (e.handsUsdEnd || 0) > 0);
+      const prevCny = [...previousEntries].reverse().find(e => (e.handsCnyEnd || 0) > 0);
+      if (prevUsd) carryUsdHands = prevUsd.handsUsdEnd;
+      if (prevCny) carryCnyHands = prevCny.handsCnyEnd;
     } else {
       document.getElementById('inpBankStart').value = "0.00";
       document.getElementById('inpBankEnd').value = "0.00";
     }
+  } else {
+    document.getElementById('inpBankStart').value = "0.00";
+    document.getElementById('inpBankEnd').value = "0.00";
   }
+
+  document.getElementById('inpHandsUsdStart').value = carryUsdHands;
+  document.getElementById('inpHandsUsdEnd').value = carryUsdHands;
+  document.getElementById('inpHandsCnyStart').value = carryCnyHands;
+  document.getElementById('inpHandsCnyEnd').value = carryCnyHands;
+
   calculateProfit();
+  calculateHands();
 }
 
 function initUI() {
@@ -1126,8 +1245,15 @@ function saveDailyEntry() {
   const playH = document.getElementById('inpPlayHrsH').value;
   const playM = document.getElementById('inpPlayHrsM').value;
   const playHrs = hmToDecimal(playH, playM);
-  
-  const hands = parseInt(document.getElementById('inpHands').value) || 0;
+
+  const handsUsdStart = parseInt(document.getElementById('inpHandsUsdStart').value) || 0;
+  const handsUsdEnd = parseInt(document.getElementById('inpHandsUsdEnd').value) || 0;
+  const handsCnyStart = parseInt(document.getElementById('inpHandsCnyStart').value) || 0;
+  const handsCnyEnd = parseInt(document.getElementById('inpHandsCnyEnd').value) || 0;
+  const handsUsd = Math.max(0, handsUsdEnd - handsUsdStart);
+  const handsCny = Math.max(0, handsCnyEnd - handsCnyStart);
+  const hasCounterInput = (handsUsdStart > 0 || handsUsdEnd > 0 || handsCnyStart > 0 || handsCnyEnd > 0);
+  const hands = hasCounterInput ? (handsUsd + handsCny) : (parseInt(document.getElementById('inpHands').value) || 0);
 
   const studyH = document.getElementById('inpStudyH').value;
   const studyM = document.getElementById('inpStudyM').value;
@@ -1148,7 +1274,12 @@ function saveDailyEntry() {
     oldCarryOver = (oldEntry.bankEnd || 0) - (oldEntry.withdrawal || 0);
   }
 
-  const entry = { date, month, studyInd, playHrs, hands, bankStart, bankEnd, profit, withdrawal, steps, habits, notes };
+  const entry = {
+    date, month, studyInd, playHrs,
+    hands, handsUsd, handsCny,
+    handsUsdStart, handsUsdEnd, handsCnyStart, handsCnyEnd,
+    bankStart, bankEnd, profit, withdrawal, steps, habits, notes
+  };
   
   if (oldEntry) {
     Object.assign(oldEntry, entry);
@@ -1179,7 +1310,7 @@ function saveDailyEntry() {
   const nextDateStr = getNextDayStr(date);
   setupDailyInputDefaults(nextDateStr);
   
-  alert('Registro guardado. Banca actualizada.');
+  alert('Registro guardado. Banca y manos actualizadas.');
   refreshAll();
 }
 
@@ -1297,7 +1428,7 @@ function refreshAll() {
 
   let totStudy = 0, totPlay = 0, totProfit = 0, totWithdrawals = 0, totSteps = 0;
   let playedDays = 0, playedProfit = 0;
-  let totHands = 0, handsDays = 0, handsProfit = 0;
+  let totHands = 0, totHandsUsd = 0, totHandsCny = 0, handsDays = 0, handsProfit = 0;
   
   filtered.forEach(e => {
     totStudy += (e.studyInd || 0);
@@ -1312,6 +1443,8 @@ function refreshAll() {
     }
     if ((e.hands || 0) > 0) {
       totHands += (e.hands || 0);
+      totHandsUsd += (e.handsUsd || 0);
+      totHandsCny += (e.handsCny || 0);
       handsDays++;
       handsProfit += (e.profit || 0);
     }
@@ -1410,7 +1543,10 @@ function refreshAll() {
   const bbSign = bbPer100 > 0 ? '+' : '';
   document.getElementById('kpiPer100').textContent = `${p100Sign}$${Math.abs(usdPer100).toFixed(2)}`;
   document.getElementById('kpiPer100Sub').textContent = `${formatNumber(totHands)} manos · ${bbSign}${bbPer100.toFixed(1)} bb/100`;
-  document.getElementById('pctPer100').textContent = `${handsDays} día(s) con manos · BB $${bbValue.toFixed(2)}`;
+  const splitTxt = (totHandsUsd > 0 || totHandsCny > 0)
+    ? `USD: ${formatNumber(totHandsUsd)} · ¥: ${formatNumber(totHandsCny)} · BB $${bbValue.toFixed(2)}`
+    : `${handsDays} día(s) con manos · BB $${bbValue.toFixed(2)}`;
+  document.getElementById('pctPer100').textContent = splitTxt;
 
   // KPI Habitos
   document.getElementById('kpiHabitPct').textContent = `${pctHabit}%`;
@@ -1781,7 +1917,15 @@ function renderTables(filtered) {
     const pClass = e.profit >= 0 ? 'badge-pos' : 'badge-neg';
     const dayHr = e.playHrs > 0 ? (e.profit / e.playHrs).toFixed(2) : '0.00';
     const handsVal = e.hands || 0;
-    const handsStr = handsVal > 0 ? formatNumber(handsVal) : '-';
+    const hUsd = e.handsUsd || 0;
+    const hCny = e.handsCny || 0;
+    let handsStr = '-';
+    if (handsVal > 0) {
+      const splitInfo = (hUsd > 0 || hCny > 0)
+        ? ` <span style="font-size:11px; color:var(--text-muted);">($:${formatNumber(hUsd)} · ¥:${formatNumber(hCny)})</span>`
+        : '';
+      handsStr = `<strong>${formatNumber(handsVal)}</strong>${splitInfo}`;
+    }
     const per100Val = handsVal > 0 ? ((e.profit / handsVal) * 100) : null;
     const per100Str = per100Val !== null ? `${per100Val < 0 ? '-' : ''}$${Math.abs(per100Val).toFixed(2)}` : '-';
     const withdrawalStr = (e.withdrawal > 0) ? `<span style="color:#ef4444; font-weight:bold;">-$${e.withdrawal.toFixed(2)}</span>` : '-';
