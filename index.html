@@ -249,7 +249,7 @@
         <div class="kpi-pct" id="pctDailyAvg" style="color:var(--accent-cyan)">0 días sin juego excluidos</div>
       </div>
 
-      <!-- GANANCIA CADA 100 MANOS -->
+      <!-- GANANCIA CADA 100 MANOS (SOLO USD) -->
       <div class="kpi-card">
         <div class="kpi-top">
           <div class="kpi-content">
@@ -257,7 +257,7 @@
             <div>
               <div class="kpi-label">GANANCIA / 100 MANOS</div>
               <div class="kpi-value privacy-target" id="kpiPer100">$0.00</div>
-              <div class="kpi-sub privacy-target" id="kpiPer100Sub">0 manos · 0.0 bb/100</div>
+              <div class="kpi-sub privacy-target" id="kpiPer100Sub">0 manos en 0 día(s)</div>
             </div>
           </div>
           <button class="btn-icon privacy-btn" onclick="togglePrivacy()" title="Ocultar datos financieros">
@@ -265,7 +265,7 @@
           </button>
         </div>
         <div style="height:6px; margin-bottom:6px;"></div>
-        <div class="kpi-pct" id="pctPer100" style="color:var(--accent-pink)">0 días con manos registradas</div>
+        <div class="kpi-pct" id="pctPer100" style="color:var(--accent-pink)">USD: 0 · ¥: 0</div>
       </div>
 
       <!-- ESTUDIO -->
@@ -506,9 +506,9 @@
   <!-- PLANIFICACION MENSUAL -->
   <div id="view-objetivos" class="section-view">
     <div class="panel-card">
-      <div class="panel-title">Configuración de Metas Mensuales y Parámetros</div>
+      <div class="panel-title">Configuración de Metas Mensuales (Planificado)</div>
       <p style="font-size:13px; color:var(--text-muted); margin-bottom:16px;">
-        Define tus objetivos totales por mes y el valor de tu Big Blind para el cálculo de bb/100.
+        Define tus objetivos totales por mes.
       </p>
       <div class="form-grid">
         <div class="form-field">
@@ -522,10 +522,6 @@
         <div class="form-field">
           <label>Meta de Pasos / Mes</label>
           <input type="number" id="goalSteps" step="1000" value="300000" />
-        </div>
-        <div class="form-field">
-          <label>Valor Big Blind ($) (para bb/100)</label>
-          <input type="number" id="goalBigBlind" step="0.01" min="0.01" value="0.30" />
         </div>
       </div>
 
@@ -669,7 +665,6 @@ let appState = {
     studyHoursPerMonth: 40.0,
     playHoursPerMonth: 100.0,
     stepsPerMonth: 300000,
-    bigBlindValue: 0.30,
     habits: DEFAULT_HABITS
   },
   entries: [],
@@ -838,9 +833,8 @@ function getScreenshotData() {
 
 function normalizeStateDefaults() {
   if (!appState.settings) appState.settings = { privacyMode: false, historyPrivacyMode: false, supaUrl: '', supaKey: '' };
-  if (!appState.goals) appState.goals = { studyHoursPerMonth: 40.0, playHoursPerMonth: 100.0, stepsPerMonth: 300000, bigBlindValue: 0.30, habits: DEFAULT_HABITS };
+  if (!appState.goals) appState.goals = { studyHoursPerMonth: 40.0, playHoursPerMonth: 100.0, stepsPerMonth: 300000, habits: DEFAULT_HABITS };
   if (appState.goals.stepsPerMonth === undefined) appState.goals.stepsPerMonth = 300000;
-  if (appState.goals.bigBlindValue === undefined || appState.goals.bigBlindValue <= 0) appState.goals.bigBlindValue = 0.30;
   if (!Array.isArray(appState.entries)) appState.entries = [];
 }
 
@@ -1367,14 +1361,12 @@ function renderGoalInputs() {
   document.getElementById('goalStudyHrs').value = appState.goals.studyHoursPerMonth;
   document.getElementById('goalPlayHrs').value = appState.goals.playHoursPerMonth;
   document.getElementById('goalSteps').value = appState.goals.stepsPerMonth || 300000;
-  document.getElementById('goalBigBlind').value = appState.goals.bigBlindValue || 0.30;
 }
 
 function saveGoals() {
   appState.goals.studyHoursPerMonth = parseFloat(document.getElementById('goalStudyHrs').value) || 0;
   appState.goals.playHoursPerMonth = parseFloat(document.getElementById('goalPlayHrs').value) || 0;
   appState.goals.stepsPerMonth = parseInt(document.getElementById('goalSteps').value) || 0;
-  appState.goals.bigBlindValue = parseFloat(document.getElementById('goalBigBlind').value) || 0.30;
   syncSave();
   refreshAll();
   alert('Objetivos actualizados correctamente.');
@@ -1600,8 +1592,6 @@ function refreshAll() {
   const nonPlayedDays = filtered.length - playedDays;
   const dailyAvg = playedDays > 0 ? (playedProfit / playedDays) : 0;
   const usdPer100 = totHands > 0 ? ((handsProfit / totHands) * 100) : 0;
-  const bbValue = parseFloat(appState.goals.bigBlindValue) || 0.30;
-  const bbPer100 = bbValue > 0 ? (usdPer100 / bbValue) : 0;
 
   const planStudy = numMonths * appState.goals.studyHoursPerMonth;
   const planPlay = numMonths * appState.goals.playHoursPerMonth;
@@ -1682,12 +1672,11 @@ function refreshAll() {
   document.getElementById('pctDailyAvg').textContent = `${nonPlayedDays} día(s) sin juego excluidos`;
 
   const p100Sign = usdPer100 < 0 ? '-' : '';
-  const bbSign = bbPer100 > 0 ? '+' : '';
   document.getElementById('kpiPer100').textContent = `${p100Sign}$${Math.abs(usdPer100).toFixed(2)}`;
-  document.getElementById('kpiPer100Sub').textContent = `${formatNumber(totHands)} manos · ${bbSign}${bbPer100.toFixed(1)} bb/100`;
+  document.getElementById('kpiPer100Sub').textContent = `${formatNumber(totHands)} manos en ${handsDays} día(s)`;
   const splitTxt = (totHandsUsd > 0 || totHandsCny > 0)
-    ? `USD: ${formatNumber(totHandsUsd)} · ¥: ${formatNumber(totHandsCny)} · BB $${bbValue.toFixed(2)}`
-    : `${handsDays} día(s) con manos · BB $${bbValue.toFixed(2)}`;
+    ? `USD: ${formatNumber(totHandsUsd)} · ¥: ${formatNumber(totHandsCny)}`
+    : `${handsDays} día(s) con manos registradas`;
   document.getElementById('pctPer100').textContent = splitTxt;
 
   document.getElementById('kpiHabitPct').textContent = `${pctHabit}%`;
